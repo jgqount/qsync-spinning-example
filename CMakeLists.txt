@@ -1,0 +1,50 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(QMLQountSplash VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(NOT CMAKE_PREFIX_PATH)
+    if(DEFINED ENV{Qt6_DIR})
+        list(APPEND CMAKE_PREFIX_PATH "$ENV{Qt6_DIR}")
+    elseif(DEFINED ENV{QT_ROOT})
+        list(APPEND CMAKE_PREFIX_PATH "$ENV{QT_ROOT}")
+    elseif(DEFINED ENV{QTDIR})
+        list(APPEND CMAKE_PREFIX_PATH "$ENV{QTDIR}")
+    endif()
+endif()
+
+find_package(Qt6 6.10 REQUIRED COMPONENTS Quick)
+
+qt_standard_project_setup(REQUIRES 6.10)
+
+qt_add_executable(QMLQountSplash
+    src/main.cpp
+)
+
+qt_add_qml_module(QMLQountSplash
+    URI QMLQount
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+        qml/components/SplashModal.qml
+    RESOURCES
+        assets/Icon.png
+)
+
+set_target_properties(QMLQountSplash PROPERTIES
+    MACOSX_BUNDLE TRUE
+    WIN32_EXECUTABLE TRUE
+)
+
+target_link_libraries(QMLQountSplash
+    PRIVATE Qt6::Quick
+)
+
+include(GNUInstallDirs)
+install(TARGETS QMLQountSplash
+    BUNDLE DESTINATION .
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)

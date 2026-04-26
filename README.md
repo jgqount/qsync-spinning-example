@@ -1,6 +1,6 @@
-# QMLQount Splash Modal
+# QMLQount Icon Popup
 
-Small Qt 6.10/QML example application with a reusable splash modal component.
+Small Qt 6.10/QML example application with a reusable icon popup component. C++ owns the 10-second timer and emits the toggle signal; QML owns the rendering.
 
 ## Build
 
@@ -28,20 +28,20 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH=C:\Qt\6.10.0\msvc2022_64
 cmake --build build --config Release
 ```
 
-## Reusing The Modal
+## Reusing The Popup
 
-Copy `qml/components/SplashModal.qml` into another QML project and instantiate it:
+Copy `qml/components/IconPopup.qml` into another QML project and instantiate it:
 
 ```qml
-SplashModal {
-    id: splash
-    anchors.fill: parent
+IconPopup {
+    id: iconPopup
+    parent: Overlay.overlay
     iconSource: "qrc:/assets/Icon.png"
-    informationText: "Loading application data..."
-}
+    informationText: spinning ? "Processing..." : "Idle"
+    spinning: popupController.spinning
 
-// Emits the component signal and flips visibility.
-splash.toggle()
+    Component.onCompleted: open()
+}
 ```
 
-The component is pure QML. It exposes style and sizing properties for the icon, ring, overlay, panel, and bottom information text.
+The example C++ `PopupController` owns a `QTimer`, toggles every 10 seconds, and emits `toggle(bool spinning)`. The component is pure QML and exposes style and sizing properties for the icon, ring, overlay, panel, and bottom information text.

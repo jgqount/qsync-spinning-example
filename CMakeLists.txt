@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(QMLQountSplash VERSION 0.1.0 LANGUAGES CXX)
+project(QMLQountPopup VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,35 +15,37 @@ if(NOT CMAKE_PREFIX_PATH)
     endif()
 endif()
 
-find_package(Qt6 6.10 REQUIRED COMPONENTS Quick)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Quick Qml)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
-qt_add_executable(QMLQountSplash
+qt_add_executable(QMLQountPopup
     src/main.cpp
+    src/popupcontroller.cpp
+    src/popupcontroller.h
 )
 
-qt_add_qml_module(QMLQountSplash
+qt_add_qml_module(QMLQountPopup
     URI QMLQount
     VERSION 1.0
     QML_FILES
         qml/Main.qml
-        qml/components/SplashModal.qml
+        qml/components/IconPopup.qml
     RESOURCES
         assets/Icon.png
 )
 
-set_target_properties(QMLQountSplash PROPERTIES
+set_target_properties(QMLQountPopup PROPERTIES
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
 
-target_link_libraries(QMLQountSplash
-    PRIVATE Qt6::Quick
+target_link_libraries(QMLQountPopup
+    PRIVATE Qt6::Quick Qt6::Qml
 )
 
 include(GNUInstallDirs)
-install(TARGETS QMLQountSplash
+install(TARGETS QMLQountPopup
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

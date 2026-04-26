@@ -1,48 +1,43 @@
 import QtQuick
 import QtQuick.Controls
 
-Item {
+Popup {
     id: root
 
     property alias iconSource: icon.source
     property string informationText: ""
-    property color overlayColor: "#cc090b10"
-    property color panelColor: "#f7f9fc"
+    property bool spinning: false
+    property color overlayColor: "transparent"
+    property color panelColor: "#ffffff"
     property color ringColor: "#9cff00"
     property color ringTrackColor: "#e2e6ec"
     property color textColor: "#2b3038"
     property int iconSize: 112
-    property int ringSize: 168
+    property int ringSize: 192
     property int panelWidth: 320
     property int panelHeight: 300
 
-    signal toggle()
+    modal: true
+    dim: true
+    closePolicy: Popup.NoAutoClose
+    width: Math.min(panelWidth, parent ? parent.width - 32 : panelWidth)
+    height: panelHeight
+    x: parent ? Math.round((parent.width - width) / 2) : 0
+    y: parent ? Math.round((parent.height - height) / 2) : 0
+    padding: 0
 
-    visible: false
-
-    onToggle: visible = !visible
-
-    Rectangle {
-        anchors.fill: parent
+    Overlay.modal: Rectangle {
         color: root.overlayColor
     }
 
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-    }
-
-    Rectangle {
-        id: panel
-
-        width: Math.min(root.panelWidth, root.width - 32)
-        height: root.panelHeight
-        anchors.centerIn: parent
+    background: Rectangle {
         radius: 28
         color: root.panelColor
         border.color: "#ffffff"
         border.width: 1
+    }
 
+    contentItem: Item {
         Column {
             anchors.fill: parent
             anchors.margins: 28
@@ -58,14 +53,20 @@ Item {
                     width: root.ringSize
                     height: root.ringSize
                     anchors.centerIn: parent
-                    visible: root.visible
+                    visible: root.spinning
+
+                    onVisibleChanged: {
+                        if (!visible) {
+                            rotation = 0
+                        }
+                    }
 
                     RotationAnimator on rotation {
                         from: 0
                         to: 360
                         duration: 1100
                         loops: Animation.Infinite
-                        running: spinner.visible
+                        running: root.spinning
                     }
 
                     Canvas {

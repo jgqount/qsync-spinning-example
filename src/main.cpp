@@ -1,10 +1,14 @@
 #include <QGuiApplication>
+#include <QEvent>
+#include <QKeyEvent>
 #include <QQuickWindow>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QList>
 #include <QString>
 #include <QThread>
+#include <QTimer>
+#include <QWindow>
 
 #include <atomic>
 
@@ -12,11 +16,40 @@
 
 QList<QString> createFakePathNames();
 
+class QuitKeyFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        Q_UNUSED(watched)
+
+        if (event->type() != QEvent::KeyPress) {
+            return false;
+        }
+
+        const auto *keyEvent = static_cast<QKeyEvent *>(event);
+        const bool quitModifier = keyEvent->modifiers().testFlag(Qt::ControlModifier)
+            || keyEvent->modifiers().testFlag(Qt::MetaModifier);
+
+        if (quitModifier && keyEvent->key() == Qt::Key_Q) {
+            QCoreApplication::quit();
+            return true;
+        }
+
+        return false;
+    }
+};
+
 int main(int argc, char *argv[])
 {
     QQuickWindow::setDefaultAlphaBuffer(true);
 
     QGuiApplication app(argc, argv);
+    QuitKeyFilter quitKeyFilter;
+    app.installEventFilter(&quitKeyFilter);
 
   
     // Create a fake list of names
@@ -54,6 +87,16 @@ int main(int argc, char *argv[])
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
     engine.loadFromModule("QMLQount", "Main");
+
+    if (!engine.rootObjects().isEmpty()) {
+        if (auto *window = qobject_cast<QWindow *>(engine.rootObjects().constFirst())) {
+            QTimer::singleShot(0, window, [window]() {
+                window->show();
+                window->raise();
+                window->requestActivate();
+            });
+        }
+    }
     
 
     const int result = app.exec();

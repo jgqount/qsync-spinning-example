@@ -14,17 +14,18 @@ Popup {
     property color textColor: "#2b3038"
     property int iconSize: 112
     property int ringSize: 192
-    property int panelWidth: 320
-    property int panelHeight: 300
 
     modal: true
     dim: true
+    focus: true
     closePolicy: Popup.NoAutoClose
-    width: Math.min(panelWidth, parent ? parent.width - 32 : panelWidth)
-    height: panelHeight
+    width: parent.width 
+    height: parent.height
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? Math.round((parent.height - height) / 2) : 0
     padding: 0
+
+    onOpened: forceActiveFocus()
 
     Overlay.modal: Rectangle {
         color: root.overlayColor
@@ -38,6 +39,17 @@ Popup {
     }
 
     contentItem: Item {
+        focus: true
+
+        TapHandler {
+            acceptedButtons: Qt.AllButtons
+            onTapped: {
+                root.Window.window.raise()
+                root.Window.window.requestActivate()
+                root.forceActiveFocus()
+            }
+        }
+
         Column {
             anchors.fill: parent
             anchors.margins: 28

@@ -1,3 +1,4 @@
+import QtQml
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -5,6 +6,9 @@ import QtQuick.Window
 
 ApplicationWindow {
     id: window
+
+    property int popupPanelWidth: 900
+    property int popupPanelHeight: 300
 
     width: Screen.width
     height: Screen.height
@@ -44,11 +48,13 @@ ApplicationWindow {
         id: iconPopup
         
         parent: Overlay.overlay
+        panelWidth: window.popupPanelWidth
+        panelHeight: window.popupPanelHeight
         overlayColor: "transparent"
         iconSource: "qrc:/qt/qml/QMLQount/assets/Icon.png"
         informationText: iconPopup.spinning
-            ? qsTr("Processing. The icon is spinning.")
-            : qsTr("Idle. The icon is visible without spinning.")
+            ? popupController.spinMsg
+            : popupController.idleMsg
         spinning: true
 
         Component.onCompleted: open()
